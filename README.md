@@ -1,30 +1,40 @@
 # POP: Online Structural Pruning Enables Efficient Inference of Large Foundation Models
 
-[![arXiv](https://img.shields.io/badge/arXiv-2602.06822-b31b1b.svg)](https://arxiv.org/abs/2602.06822)
-[![NeurIPS 2026](https://img.shields.io/badge/NeurIPS-2026-4b44ce.svg)](https://neurips.cc/)
+![NeurIPS 2026](https://img.shields.io/badge/NeurIPS-2026-4b44ce.svg) [![arXiv](https://img.shields.io/badge/arXiv-2602.06822-b31b1b.svg)](https://arxiv.org/abs/2602.06822)
 
 Yi Chen<sup>1</sup>, Wonjin Shin<sup>1</sup>, Shuhong Liu<sup>2</sup>, Tho Mai<sup>1</sup>, Jeongmo Lee<sup>1</sup>, Chuanbo Hua<sup>1</sup>, Jun Liu<sup>3</sup>, Kun Wang<sup>1</sup>, Joo-Young Kim<sup>1</sup>
 
 <sup>1</sup>Korea Advanced Institute of Science and Technology (KAIST) &nbsp; <sup>2</sup>The University of Tokyo &nbsp; <sup>3</sup>Tokyo Institute of Technology
 
-> **🚧 Code coming soon.** We are preparing the code for release and will publish it in this repository soon. Watch or star the repository to get notified.
+> **🚧 Code coming soon.** Watch or star this repository to get notified. Questions? Open an issue or email chenyi@kaist.ac.kr.
 
 ## Overview
 
-Large foundation models (LFMs) achieve strong performance through scaling, yet current structural pruning methods derive fixed pruning decisions during inference, overlooking sparsity patterns that emerge in autoregressive token generation.
-We propose **POP** (**P**artition-guided **O**nline **P**runing), an efficient online structural pruning framework that enables context-conditioned dynamic pruning with low, tunable computational overhead.
-POP partitions model channels into **retained**, **candidate**, and **pruned** regions, where prefilling defines a batch-shared coarse pruning partition, and decoding generates a per-sample fine-grained mask within the candidate region, avoiding full-channel re-evaluation.
-The coarse pruning partition preserves consistently important weights, while the fine-grained masking provides context-conditioned variation during decoding.
-Moreover, POP is a lightweight, plug-and-play method that requires no offline calibration, retraining, or learned predictors.
-Extensive evaluations across diverse LFMs, including large language models (LLMs), mixture-of-experts models (MoEs), and vision-language models (VLMs), demonstrate that POP achieves competitive accuracy on short-form QA tasks and strong generation performance relative to existing structural pruning baselines, while maintaining efficient inference.
+**POP** (**P**artition-guided **O**nline **P**runing) adapts structural pruning to the context during decoding.
+At prefill, it splits FFN channels into **retained**, **candidate** and **pruned** regions; at every decoding step, it re-selects only the candidates.
+It is plug-and-play: no offline calibration, retraining or learned predictors.
 
 <p align="center">
-  <img src="assets/POP_Overview.png" width="100%" alt="POP overview: prefill-stage tri-state partition, decode-stage online pruning, and decode-stage inference in an FFN layer">
+  <img src="assets/POP_Overview.png" width="100%" alt="POP overview">
 </p>
 
-## Citation
+## Results
 
-If you find this work useful, please cite:
+Average accuracy (%) on 7 QA and 5 generation tasks under 20% and 40% pruning ratios (PR); darker cells rank higher. PP = Probe Pruning (underlined averages exclude Qwen3, not applicable).
+
+<p align="center">
+  <img src="assets/POP_Results.png" width="100%" alt="Average QA and generation accuracy of structural pruning methods on Llama2, Llama3.1 and Qwen3 at 20% and 40% pruning ratios">
+</p>
+
+**Inference latency on Llama2-7B (left).** Lat. = latency, Spd. = speedup over the dense model; PP = Probe Pruning. POP prunes FFNs only, so attention latency is unchanged.
+
+<p align="center">
+  <img src="assets/POP_Latency_Ablation.png" width="100%" alt="Left: attention, FFN and end-to-end latency of POP and Probe Pruning on Llama2-7B. Right: accuracy and FFN FLOPs overhead of POP versus reusing the prefill mask and re-scoring all channels">
+</p>
+
+**Accuracy vs. overhead at 20% PR (right).** Mean accuracy over 5 generation tasks. Var. (1): reuse the prefill mask; Var. (2): re-score all channels every step; Overhead = extra FFN FLOPs (%).
+
+## Citation
 
 ```bibtex
 @inproceedings{chen2026pop,
@@ -34,7 +44,3 @@ If you find this work useful, please cite:
   year      = {2026}
 }
 ```
-
-## Contact
-
-For questions, please open an issue or contact Yi Chen (chenyi@kaist.ac.kr).
